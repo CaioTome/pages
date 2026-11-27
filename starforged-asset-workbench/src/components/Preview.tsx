@@ -1,4 +1,4 @@
-import { useRef, useCallback, useContext } from 'react';
+import { useRef, useCallback, useContext, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { AssetContext } from 'src/services/AssetContext.js';
 import Asset from 'src/types/Asset';
@@ -12,6 +12,7 @@ interface PreviewProps {
     onAddToDeck: () => void;
     onUpdateDeckCard: () => void;
     onCancelDeckEdit: () => void;
+    onResetAsset: () => void;
 }
 
 export default function Preview({
@@ -21,16 +22,18 @@ export default function Preview({
     onAddToDeck,
     onUpdateDeckCard,
     onCancelDeckEdit,
+    onResetAsset,
 }: PreviewProps) {
     const asset: Asset = useContext(AssetContext);
     const ref = useRef<HTMLElement>(null);
+    const [isOverflowing, setIsOverflowing] = useState(false);
 
     const saveImage = useCallback(() => {
         if (ref.current === null) {
             return;
         }
 
-        toPng(ref.current, { cacheBust: true, backgroundColor: 'white' })
+        toPng(ref.current, { cacheBust: true, pixelRatio: 2, backgroundColor: 'white' })
             .then((dataUrl) => {
                 const link = document.createElement('a');
                 const slug = (asset.title || 'ativo-starforged')
@@ -50,11 +53,18 @@ export default function Preview({
     const isDeckFull = deckCount >= maxDeck;
 
     return (
-        <div>
+        <div className="preview-column">
             <AssetCard
                 asset={asset}
                 ref={ref}
+                onOverflowChange={setIsOverflowing}
             />
+
+            {isOverflowing && (
+                <p className="overflow-warning" role="status">
+                    O conteúdo excede o limite físico da carta mesmo na menor fonte (8px). Considere resumir o texto.
+                </p>
+            )}
 
             <div className="buttons-group">
                 <button
@@ -92,6 +102,13 @@ export default function Preview({
                 )}
 
                 <JsonButtons />
+
+                <button
+                    type="button"
+                    onClick={onResetAsset}
+                    className="btn btn--secondary">
+                    Nova Carta (Limpar Bancada)
+                </button>
             </div>
         </div>
     );

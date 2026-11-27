@@ -10,12 +10,14 @@ export default function JsonButtons() {
     const asset: Asset = useContext(AssetContext);
 
     function exportJSON() {
-        const data = `data:text/json;charset=utf-8, ${JSON.stringify(asset)}`;
+        const blob = new Blob([JSON.stringify(asset, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         const fileName = asset.title.trim() === '' ? 'starforged-ativo-personalizado' : asset.title.trim();
         link.download = `${fileName}.json`;
-        link.href = data;
+        link.href = url;
         link.click();
+        URL.revokeObjectURL(url);
     }
 
     function isJSONValid(json: JSON) {

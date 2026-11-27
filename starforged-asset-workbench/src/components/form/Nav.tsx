@@ -1,23 +1,32 @@
-export default function Nav({ tab, setTab }) {
-	return (
-		<nav>
-			<ul>
-				<li
-					onClick={() => {
-						setTab("interface");
-					}}
-					className={tab === "interface" ? "active" : null}>
-					Interface
-				</li>
+interface NavProps {
+    tab: string;
+    setTab: (tab: string) => void;
+}
 
-				<li
-					onClick={() => {
-						setTab("upgrades");
-					}}
-					className={tab === "upgrades" ? "active" : null}>
-					Habilidades
-				</li>
-			</ul>
-		</nav>
-	);
+export default function Nav({ tab, setTab }: NavProps) {
+    return (
+        <nav>
+            <ul role="tablist">
+                <li className={tab === 'interface' ? 'active' : undefined}>
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === 'interface'}
+                        onClick={() => setTab('interface')}>
+                        Interface
+                    </button>
+                </li>
+
+                <li className={tab === 'upgrades' ? 'active' : undefined}>
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === 'upgrades'}
+                        onClick={() => setTab('upgrades')}>
+                        Habilidades
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    );
 }

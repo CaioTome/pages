@@ -38,7 +38,7 @@ export default function DeckSheet({
     const [isExportingPng, setIsExportingPng] = useState(false);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const printSheetRef = useRef<HTMLDivElement>(null);
+    const pngExportRef = useRef<HTMLDivElement>(null);
 
     const pageMargin = paperSize === 'letter' ? '0.25in 0.5in' : '15mm 9.5mm';
     const slots = Array.from({ length: maxDeck }, (_, idx) => deck[idx] ?? null);
@@ -49,13 +49,13 @@ export default function DeckSheet({
     }
 
     async function handleExportPng() {
-        if (deck.length === 0 || !printSheetRef.current || isExportingPng) return;
+        if (deck.length === 0 || !pngExportRef.current || isExportingPng) return;
 
         setIsExportingPng(true);
         try {
-            const dataUrl = await toPng(printSheetRef.current, {
+            const dataUrl = await toPng(pngExportRef.current, {
                 cacheBust: true,
-                pixelRatio: 2,
+                pixelRatio: 3,
                 backgroundColor: '#ffffff',
             });
             const link = document.createElement('a');
@@ -292,20 +292,23 @@ export default function DeckSheet({
             </section>
 
             <section className="print-sheet-stage" aria-hidden="true">
-                <div
-                    ref={printSheetRef}
-                    className={`print-sheet ${showCutLines ? 'print-sheet--cut-lines' : ''}`}>
-                    {slots.map((card, idx) => (
-                        <div key={`print-${idx}`} className="print-card-cell">
-                            {card ? (
-                                <div className="print-card-scale">
-                                    <AssetCard asset={card} />
-                                </div>
-                            ) : (
-                                <div className="print-card-empty" />
-                            )}
-                        </div>
-                    ))}
+                <div ref={pngExportRef} className="print-sheet-export">
+                    <div
+                        className={`print-sheet ${showCutLines ? 'print-sheet--cut-lines' : ''}`}>
+                        {slots.map((card, idx) => (
+                            <div
+                                key={`print-${idx}`}
+                                className={`print-card-cell ${card ? 'print-card-cell--filled' : ''}`.trim()}>
+                                {card ? (
+                                    <div className="print-card-scale">
+                                        <AssetCard asset={card} />
+                                    </div>
+                                ) : (
+                                    <div className="print-card-empty" />
+                                )}
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </section>
         </>

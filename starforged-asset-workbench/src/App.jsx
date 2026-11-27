@@ -16,6 +16,25 @@ function cloneAsset(value) {
     return JSON.parse(JSON.stringify(value));
 }
 
+function createBlankAsset() {
+    const blank = cloneAsset(placeholderAsset);
+    blank.title = '';
+    blank.description = '';
+    blank.image = { path: '', size: 100 };
+    blank.numericalTrack = { isChecked: false, maxNumber: 1 };
+    blank.textTrack = { isChecked: false, text: '' };
+    blank.additionalFields = [
+        { id: 0, isChecked: false, text: 'NOME' },
+        { id: 1, isChecked: false, text: 'CAMPO' },
+    ];
+    blank.upgrades = [
+        { id: 0, isChecked: true, text: '', isDisplayed: true },
+        { id: 1, isChecked: false, text: '', isDisplayed: true },
+        { id: 2, isChecked: false, text: '', isDisplayed: true },
+    ];
+    return blank;
+}
+
 function loadAssetFromLocalStorage() {
     try {
         const currentAsset = localStorage.getItem(ASSET_STORAGE_KEY);
@@ -47,20 +66,23 @@ function App() {
     const [asset, updateAsset] = useImmer(loadAssetFromLocalStorage);
     const [deck, setDeck] = useState(loadDeckFromLocalStorage);
     const [editingDeckIdx, setEditingDeckIdx] = useState(null);
+    const [storageError, setStorageError] = useState(false);
 
     useEffect(() => {
         try {
             localStorage.setItem(ASSET_STORAGE_KEY, JSON.stringify(asset));
+            setStorageError(false);
         } catch {
-            // Ignore quota errors cleanly
+            setStorageError(true);
         }
     }, [asset]);
 
     useEffect(() => {
         try {
             localStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(deck));
+            setStorageError(false);
         } catch {
-            // Ignore quota errors cleanly
+            setStorageError(true);
         }
     }, [deck]);
 
@@ -83,6 +105,13 @@ function App() {
 
     function handleCancelDeckEdit() {
         setEditingDeckIdx(null);
+    }
+
+    function handleResetAsset() {
+        if (window.confirm('Limpar os campos da bancada para criar uma nova carta em branco?')) {
+            updateAsset(() => createBlankAsset());
+            setEditingDeckIdx(null);
+        }
     }
 
     function handleEditDeckCard(idx) {
@@ -162,6 +191,20 @@ function App() {
             <div className="main-container">
                 <Header />
 
+                {storageError && (
+                    <div className="storage-warning no-print" role="alert">
+                        <span>
+                            O armazenamento local do navegador atingiu o limite (provavelmente por imagens muito grandes). Use <strong>Salvar Prancha (.json)</strong> para não perder suas cartas ao recarregar.
+                        </span>
+                        <button
+                            type="button"
+                            className="deck-mini-btn"
+                            onClick={() => setStorageError(false)}>
+                            Fechar
+                        </button>
+                    </div>
+                )}
+
                 <main>
                     <AssetContext.Provider value={asset}>
                         <UpdateAssetContext.Provider value={updateAsset}>
@@ -172,6 +215,7 @@ function App() {
                                 onAddToDeck={handleAddToDeck}
                                 onUpdateDeckCard={handleUpdateDeckCard}
                                 onCancelDeckEdit={handleCancelDeckEdit}
+                                onResetAsset={handleResetAsset}
                             />
                         </UpdateAssetContext.Provider>
                     </AssetContext.Provider>

@@ -4,22 +4,22 @@ import Asset from 'src/types/Asset';
 
 export default function TextTrack() {
     const asset: Asset = useContext(AssetContext);
+    const items = asset.textTrack.text
+        .split(',')
+        .map((text) => text.trim())
+        .filter(Boolean);
 
-    function getTextTrack(formValue: string) {
-        const trackContent = formValue.split(',');
+    if (items.length === 0) return null;
 
-        return trackContent.map((text, index) => {
-            const formattedText = text.trim();
-
-            return (
+    return (
+        <div className="text-tracks">
+            {items.map((text, index) => (
                 <div
                     className="text-track"
                     key={index}>
-                    {formattedText}
+                    {text}
                 </div>
-            );
-        });
-    }
-
-    return <div className="text-tracks">{getTextTrack(asset.textTrack.text)}</div>;
+            ))}
+        </div>
+    );
 }

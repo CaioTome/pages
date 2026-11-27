@@ -10,12 +10,12 @@ export default function InterfaceTab({ tab }: { tab: string }) {
     const asset: Asset = useContext(AssetContext);
 
     function getAdditionalFieldInputs() {
-        let inputs = [];
+        const inputs = [];
 
         for (let i = 0; i < 2; i++) {
             inputs.push(
                 <div key={i}>
-                    <label htmlFor={`AdditionalFieldField${i}`}>Campo adicional {i + 1}</label>
+                    <label htmlFor={`AdditionalFieldCheck${i}`}>Campo adicional {i + 1}</label>
                     <input
                         type="checkbox"
                         name={`AdditionalFieldCheck${i}`}
@@ -31,6 +31,7 @@ export default function InterfaceTab({ tab }: { tab: string }) {
                         type="text"
                         name={`AdditionalFieldField${i}`}
                         id={`AdditionalFieldField${i}`}
+                        aria-label={`Texto do campo adicional ${i + 1}`}
                         value={asset.additionalFields[i].text}
                         onChange={(e) =>
                             updateAsset((draft) => {
@@ -46,19 +47,22 @@ export default function InterfaceTab({ tab }: { tab: string }) {
     }
 
     return (
-        <fieldset className={tab === 'interface' ? 'visible' : null}>
+        <fieldset className={tab === 'interface' ? 'visible' : undefined}>
             <legend hidden>Interface</legend>
 
             <div className="fieldgroup">
                 <ImagePathInput />
 
                 <div>
-                    <label htmlFor="assetImageSize">Tamanho da Imagem</label>
+                    <label htmlFor="assetImageSize">Tamanho da Imagem ({asset.image.size}px)</label>
                     <input
                         type="range"
                         name="assetImageSize"
                         id="assetImageSize"
                         className="number-range"
+                        min={30}
+                        max={180}
+                        step={2}
                         value={asset.image.size}
                         onChange={(e) => {
                             updateAsset((draft) => {
@@ -105,7 +109,7 @@ export default function InterfaceTab({ tab }: { tab: string }) {
 
             <div className="fieldgroup">
                 <div>
-                    <label htmlFor="assetTrack">Medidor Numérico</label>
+                    <label htmlFor="AssetTrackCheck">Medidor Numérico</label>
                     <input
                         type="checkbox"
                         name="AssetTrackCheck"
@@ -121,14 +125,16 @@ export default function InterfaceTab({ tab }: { tab: string }) {
                         type="number"
                         name="assetTrack"
                         id="assetTrack"
-                        min="1"
-                        max="6"
+                        aria-label="Valor máximo do medidor numérico"
+                        min={1}
+                        max={8}
                         value={asset.numericalTrack.maxNumber}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                            const clamped = Math.min(8, Math.max(1, Math.floor(Number(e.target.value)) || 1));
                             updateAsset((draft) => {
-                                draft.numericalTrack.maxNumber = Number(e.target.value);
-                            })
-                        }
+                                draft.numericalTrack.maxNumber = clamped;
+                            });
+                        }}
                     />
                 </div>
 
@@ -150,6 +156,7 @@ export default function InterfaceTab({ tab }: { tab: string }) {
                         type="text"
                         name="textTrack"
                         id="textTrack"
+                        aria-label="Opções do medidor de texto"
                         value={asset.textTrack.text}
                         onChange={(e) =>
                             updateAsset((draft) => {
@@ -157,7 +164,9 @@ export default function InterfaceTab({ tab }: { tab: string }) {
                             })
                         }
                     />
-                    <p>Use vírgula para separar as opções</p>
+                    {asset.textTrack.isChecked && (
+                        <p className="field-hint">Use vírgula para separar as opções</p>
+                    )}
                 </div>
             </div>
 
